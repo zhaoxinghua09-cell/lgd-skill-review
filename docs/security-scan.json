@@ -1,7 +1,7 @@
 {
   "schema": "lgd-security-scan-v1",
   "engine": "scripts/security_scan.py (deterministic regex table, no network, no model, no target code executed)",
-  "scope": "files scanned: 58 | extensions: .bash,.js,.md,.ps1,.py,.sh,.ts,.txt,.yaml,.yml",
+  "scope": "files scanned: 60 | extensions: .bash,.js,.md,.ps1,.py,.sh,.ts,.txt,.yaml,.yml",
   "limits": [
     "known-pattern list only: no semantic/intent analysis, no vulnerability discovery",
     "catches what the rule table names; a novel phrasing passes",
@@ -48,7 +48,7 @@
     "blocking": 0,
     "review": 10,
     "suppressed": 0,
-    "files_scanned": 58
+    "files_scanned": 60
   },
   "findings": [
     {
