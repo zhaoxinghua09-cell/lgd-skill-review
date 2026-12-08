@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: bench-nightly
@@ -51,14 +52,33 @@ jobs:
           print("rows:", len(d["rows"]))
           PY
 
-      - name: Commit refreshed results
+      # 2026-12-09：这一步原来直接 `git push` 到 main，自 2026-12-02 起每天红一次，
+      # 而"红"的步骤是 push 被仓库自己的 ruleset（lgd-standard-gate：main 只接受 PR）拒绝。
+      # 也就是说：这棵树自己定的规矩没有被自己遵守。改法不是给 bot 开旁路，
+      # 而是让夜间任务提 PR——数字照样每天刷新，合并留给人。
+      - name: Open refreshed results as a pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name  "lgd-bench-bot"
           git config user.email "bench@users.noreply.github.com"
           git add bench/bench.json bench/leaderboard.json bench/badge.json
           if git diff --cached --quiet; then
             echo "no change"
+            exit 0
+          fi
+          BRANCH="bench/nightly-$(date -u +%Y%m%d)"
+          git checkout -B "$BRANCH"
+          git commit -m "chore(bench): nightly refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            printf '%s\n\n%s\n' \
+              "Automated nightly refresh of bench.json / leaderboard.json / badge.json." \
+              "The repository gate requires every change to main to arrive as a pull request, so the workflow opens one instead of pushing. Numbers come from python bench.py in this run; the run log is the evidence. Merge is left to a human: a refresh nobody read is not a refresh." > /tmp/body.md
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(bench): nightly refresh $(date -u +%Y-%m-%d)" \
+              --body-file /tmp/body.md
           else
-            git commit -m "chore(bench): nightly refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            echo "PR already open for $BRANCH"
           fi
