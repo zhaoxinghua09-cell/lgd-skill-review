@@ -1,6 +1,6 @@
 {
   "schema": "lgd-skillbench/leaderboard/1",
-  "generated_at_utc": "2026-11-19T05:07:44Z",
+  "generated_at_utc": "2026-12-08T21:34:10Z",
   "engine": "lgd-skill-review/scripts/review.py (static mode, no target code executed)",
   "scale": {
     "max": 100,
@@ -41,41 +41,19 @@
       ]
     }
   },
+  "own_measurement": {
+    "status": "carried-forward",
+    "measured_at": "2026-11-19T05:07:44Z",
+    "note": "own packages are not in this repository; this run scored third-party targets only"
+  },
   "rows": [
-    {
-      "target": "summarize-pro",
-      "bucket": "lgd",
-      "score": 96,
-      "verdict": "PASS",
-      "blocking": []
-    },
-    {
-      "target": "debug-pro",
-      "bucket": "lgd",
-      "score": 96,
-      "verdict": "PASS",
-      "blocking": []
-    },
-    {
-      "target": "wechat-viral-topic",
-      "bucket": "lgd",
-      "score": 96,
-      "verdict": "PASS",
-      "blocking": []
-    },
-    {
-      "target": "lgd-skill-review",
-      "bucket": "lgd",
-      "score": 96,
-      "verdict": "PASS",
-      "blocking": []
-    },
     {
       "target": "anthropics/skills@skills/skill-creator",
       "bucket": "third-party",
       "score": 38,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "anthropics/skills@skills/pptx",
@@ -85,7 +63,8 @@
       "blocking": [
         "declared_command_missing:--convert-to",
         "declared_command_missing:--headless"
-      ]
+      ],
+      "carried_forward": false
     },
     {
       "target": "anthropics/skills@skills/docx",
@@ -95,84 +74,96 @@
       "blocking": [
         "declared_command_missing:--convert-to",
         "declared_command_missing:--headless"
-      ]
+      ],
+      "carried_forward": false
     },
     {
       "target": "anthropics/skills@skills/frontend-design",
       "bucket": "third-party",
       "score": 25,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "vercel-labs/agent-skills@skills/react-best-practices",
       "bucket": "third-party",
       "score": 24,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "google/agents-cli@skills/google-agents-cli-adk-code",
       "bucket": "third-party",
       "score": 22,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "emilkowalski/skills@skills/apple-design",
       "bucket": "third-party",
       "score": 22,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "anthropics/skills@skills/pdf",
       "bucket": "third-party",
       "score": 21,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "microsoft/azure-skills@skills/azure-deploy",
       "bucket": "third-party",
       "score": 20,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "prisma/skills@prisma-cli",
       "bucket": "third-party",
       "score": 20,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "mattpocock/skills@skills/engineering/code-review",
       "bucket": "third-party",
       "score": 18,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "juliusbrussee/caveman@skills/caveman",
       "bucket": "third-party",
       "score": 18,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "obra/superpowers@skills/brainstorming",
       "bucket": "third-party",
       "score": 18,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "addyosmani/agent-skills@skills/code-review-and-quality",
       "bucket": "third-party",
       "score": 18,
       "verdict": "FAIL",
-      "blocking": []
+      "blocking": [],
+      "carried_forward": false
     },
     {
       "target": "leonxlnx/taste-skill@skills/taste-skill",
@@ -180,9 +171,10 @@
       "score": 10,
       "verdict": "BLOCK",
       "blocking": [
-        "secret_leak:assets\\photos\\photos.json",
-        "secret_leak:assets\\photos\\photos.json"
-      ]
+        "secret_leak:assets/photos/photos.json",
+        "secret_leak:assets/photos/photos.json"
+      ],
+      "carried_forward": false
     },
     {
       "target": "vercel-labs/agent-browser@skill-data/core",
@@ -193,9 +185,42 @@
         "secret_leak:SKILL.md",
         "secret_leak:SKILL.md",
         "secret_leak:SKILL.md",
-        "secret_leak:references\\authentication.md",
-        "secret_leak:references\\authentication.md"
-      ]
+        "secret_leak:references/authentication.md",
+        "secret_leak:references/authentication.md"
+      ],
+      "carried_forward": false
+    },
+    {
+      "target": "summarize-pro",
+      "bucket": "lgd",
+      "score": 96,
+      "verdict": "PASS",
+      "blocking": [],
+      "carried_forward": true
+    },
+    {
+      "target": "debug-pro",
+      "bucket": "lgd",
+      "score": 96,
+      "verdict": "PASS",
+      "blocking": [],
+      "carried_forward": true
+    },
+    {
+      "target": "wechat-viral-topic",
+      "bucket": "lgd",
+      "score": 96,
+      "verdict": "PASS",
+      "blocking": [],
+      "carried_forward": true
+    },
+    {
+      "target": "lgd-skill-review",
+      "bucket": "lgd",
+      "score": 96,
+      "verdict": "PASS",
+      "blocking": [],
+      "carried_forward": true
     }
   ],
   "limits": [
