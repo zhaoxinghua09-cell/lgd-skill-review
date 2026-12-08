@@ -82,27 +82,30 @@ jobs:
 
           COMPARE="https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
           SUM=$(python -c "import json;d=json.load(open('bench/leaderboard.json'))['summary'];print('third-party top %s | LGD top %s | gap %s | rows %s' % (d['third_party_top'], d['lgd_top'], d['gap'], len(json.load(open('bench/leaderboard.json'))['rows'])))")
-          n=$(gh issue list --state open --limit 100 --json number,title \
-                --jq '[.[] | select(.title | startswith("bench: nightly refresh pending"))] | length')
-          if [ "$n" = "0" ]; then
-            {
-              echo "The nightly bench run refreshed three files and pushed them to \`$BRANCH\`."
-              echo ""
-              echo "- numbers: $SUM"
-              echo "- branch run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-              echo "- open the pull request: $COMPARE"
-              echo ""
-              echo "This workflow does not open the pull request itself: GitHub Actions is not permitted to"
-              echo "create or approve pull requests in this repository, and turning that permission on just so a"
-              echo "bot can propose merges is a worse trade than filing this issue. Merging stays with a human."
-              echo ""
-              echo "Close this issue once the refresh is merged or judged unnecessary."
-            } > /tmp/issue.md
+          # 2026-12-09 第三次改：正文头部的 numbers 只在建 issue 时写过一次，之后每天只追加评论，
+          # 于是 #7 的正文一直挂着第一次的数（LGD top 0 / gap -38），而评论里才是新的。
+          # 正文是读者第一眼看的地方，留旧数等于继续误导。这里改成每次运行都重写正文，
+          # 评论只作为历史留存。
+          {
+            echo "The nightly bench run refreshed three files and pushed them to \`$BRANCH\`."
+            echo ""
+            echo "- numbers (latest run, ${GITHUB_RUN_ID}): $SUM"
+            echo "- branch run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- open the pull request: $COMPARE"
+            echo ""
+            echo "This workflow does not open the pull request itself: GitHub Actions is not permitted to"
+            echo "create or approve pull requests in this repository, and turning that permission on just so a"
+            echo "bot can propose merges is a worse trade than filing this issue. Merging stays with a human."
+            echo ""
+            echo "Close this issue once the refresh is merged or judged unnecessary."
+          } > /tmp/issue.md
+          num=$(gh issue list --state open --limit 100 --json number,title \
+                  --jq '[.[] | select(.title | startswith("bench: nightly refresh pending"))][0].number // empty')
+          if [ -z "$num" ]; then
             gh issue create --title "bench: nightly refresh pending merge" --body-file /tmp/issue.md
           else
-            num=$(gh issue list --state open --limit 100 --json number,title \
-                    --jq '[.[] | select(.title | startswith("bench: nightly refresh pending"))][0].number')
-            printf 'New refresh on `%s`: %s\nbranch run: %s\nopen the pull request: %s\n' \
+            gh issue edit "$num" --body-file /tmp/issue.md
+            printf 'Refresh on `%s`: %s\nbranch run: %s\nopen the pull request: %s\n' \
               "$BRANCH" "$SUM" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$COMPARE" \
               | gh issue comment "$num" --body-file -
           fi
