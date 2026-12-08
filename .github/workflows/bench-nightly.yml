@@ -38,7 +38,11 @@ jobs:
 
       - name: Run benchmark (static mode only)
         working-directory: bench
-        run: python bench.py
+        run: |
+          python bench.py
+          # 2026-12-09：bench.py 只写榜单与徽章，统计区间由 interval.py 另算。
+          # 夜班以前不跑这一步，于是每晚提交的榜单都少了 summary.stats（Wilson 区间）。
+          python interval.py > /dev/null
 
       - name: Show summary
         run: |
