@@ -102,12 +102,17 @@ def main():
         row["bucket"] = "lgd"
         rows.append(row)
 
+    # 2026-12-09：沿用必须在写 bench.json 之前做。PR #8 只在 emit 里补 lgd 行，
+    # 于是 bench.json（站点与 compare 页读的那份）只剩 16 行第三方，
+    # scripts/gen_site.py 里取 lgd 行时抛 ValueError —— nightly 分支的 CI 就是这么红的。
+    carried = carry_own_rows(rows)
+
     out = os.path.join(HERE, "bench.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
     print("written: %s (%d rows)" % (out, len(rows)))
 
-    emit_machine_readable(rows)
+    emit_machine_readable(rows, carried)
 
 
 def carry_own_rows(rows):
@@ -115,28 +120,52 @@ def carry_own_rows(rows):
 
     以前这里直接跳过，汇总就成了「peers 38 / LGD 0 / gap -38」——把「没测」写成「零分」，
     而且每天提交一次。没测就是没测：沿用上一次自己测出的那几行，并标明是什么时候测的。
+
+    沿用来源是上一版 bench.json（行里带 dims，站点 compare 页要用），不是 leaderboard.json——
+    leaderboard 只留分数，沿用过来会让 gen_site 缺 dims 再炸一次。
     """
     if any(r.get("bucket") == "lgd" for r in rows):
         return None
-    prev = os.path.join(HERE, "leaderboard.json")
-    if not os.path.exists(prev):
-        return None
-    with open(prev, encoding="utf-8") as f:
-        old = json.load(f)
-    for r in [r for r in old.get("rows", []) if r.get("bucket") == "lgd"]:
-        rows.append({"target": r.get("target"), "bucket": "lgd", "score": r.get("score"),
-                     "verdict": r.get("verdict"), "blocking": r.get("blocking", []),
-                     "carried_forward": True})
-    return {"status": "carried-forward", "measured_at": old.get("generated_at_utc"),
+
+    prev_rows = []
+    prev_json = os.path.join(HERE, "bench.json")
+    if os.path.exists(prev_json):
+        try:
+            with open(prev_json, encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old, list):
+                prev_rows = [r for r in old if r.get("bucket") == "lgd"]
+        except (ValueError, OSError):
+            prev_rows = []
+
+    measured_at = None
+    lb = os.path.join(HERE, "leaderboard.json")
+    if os.path.exists(lb):
+        try:
+            with open(lb, encoding="utf-8") as f:
+                measured_at = json.load(f).get("generated_at_utc")
+        except (ValueError, OSError):
+            measured_at = None
+
+    if not prev_rows:
+        return {"status": "missing", "measured_at": None,
+                "note": "own packages are not in this repository and no previous bench.json rows were found"}
+
+    for r in prev_rows:
+        r = dict(r)
+        r["carried_forward"] = True
+        rows.append(r)
+    return {"status": "carried-forward", "measured_at": measured_at,
             "note": "own packages are not in this repository; this run scored third-party targets only"}
 
 
-def emit_machine_readable(rows):
+def emit_machine_readable(rows, carried=None):
     """给 AI 与徽章用的两份派生物：leaderboard.json（榜单）与 badge.json（shields 端点格式）。
 
     这两个文件不参与评分，只做「可被机器持续消费」的出口：榜单变了，徽章跟着变。
     """
-    carried = carry_own_rows(rows)
+    if carried is None:
+        carried = carry_own_rows(rows)
     third = sorted([r for r in rows if r.get("bucket") == "third-party"], key=lambda r: -(r.get("score") or 0))
     own = sorted([r for r in rows if r.get("bucket") == "lgd"], key=lambda r: -(r.get("score") or 0))
     top_third = third[0]["score"] if third else 0
