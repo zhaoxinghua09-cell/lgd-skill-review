@@ -507,8 +507,16 @@ python scripts/review.py &lt;package-dir&gt; --run --json</code></pre>
                                      "bench", "bench.json"), encoding="utf-8"))
     tp = next((r for r in BJ
                if r["bucket"] == "third-party" and r["score"] == s["third_party_top"]), None)
+    own_rows = [r for r in BJ if r["bucket"] == "lgd"]
     own = (next((r for r in BJ if "lgd-skill-review" in r["target"]), None)
-           or max((r for r in BJ if r["bucket"] == "lgd"), key=lambda r: r["score"]))
+           or (max(own_rows, key=lambda r: r["score"]) if own_rows else None))
+    if tp is None:
+        sys.exit("bench/bench.json 里找不到与 leaderboard 的 third_party_top 对应的行：两份产物不同步。")
+    if own is None:
+        # 2026-12-09：以前这里直接 max()，没有 lgd 行就抛 ValueError，
+        # 报错是 "max() arg is an empty sequence"——读的人不知道是"没测"还是"程序坏了"。
+        sys.exit("bench/bench.json 里没有 lgd 行：自家包没测（需 LGD_BENCH_OWN_DIR），"
+                 "沿用行也没写进 bench.json。")
     crow = ""
     for key, zh, mx in DIM_MAX:
         a = tp["dims"].get(key, 0)
