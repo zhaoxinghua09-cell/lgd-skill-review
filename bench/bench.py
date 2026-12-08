@@ -93,6 +93,7 @@ def main():
         res["bucket"] = "third-party"
         rows.append(res)
 
+    carried = None
     for name in OWN_NAMES:
         if not OWN_DIR:
             break
@@ -109,11 +110,33 @@ def main():
     emit_machine_readable(rows)
 
 
+def carry_own_rows(rows):
+    """自己那四个包不在这个仓里，CI 设不了 LGD_BENCH_OWN_DIR。
+
+    以前这里直接跳过，汇总就成了「peers 38 / LGD 0 / gap -38」——把「没测」写成「零分」，
+    而且每天提交一次。没测就是没测：沿用上一次自己测出的那几行，并标明是什么时候测的。
+    """
+    if any(r.get("bucket") == "lgd" for r in rows):
+        return None
+    prev = os.path.join(HERE, "leaderboard.json")
+    if not os.path.exists(prev):
+        return None
+    with open(prev, encoding="utf-8") as f:
+        old = json.load(f)
+    for r in [r for r in old.get("rows", []) if r.get("bucket") == "lgd"]:
+        rows.append({"target": r.get("target"), "bucket": "lgd", "score": r.get("score"),
+                     "verdict": r.get("verdict"), "blocking": r.get("blocking", []),
+                     "carried_forward": True})
+    return {"status": "carried-forward", "measured_at": old.get("generated_at_utc"),
+            "note": "own packages are not in this repository; this run scored third-party targets only"}
+
+
 def emit_machine_readable(rows):
     """给 AI 与徽章用的两份派生物：leaderboard.json（榜单）与 badge.json（shields 端点格式）。
 
     这两个文件不参与评分，只做「可被机器持续消费」的出口：榜单变了，徽章跟着变。
     """
+    carried = carry_own_rows(rows)
     third = sorted([r for r in rows if r.get("bucket") == "third-party"], key=lambda r: -(r.get("score") or 0))
     own = sorted([r for r in rows if r.get("bucket") == "lgd"], key=lambda r: -(r.get("score") or 0))
     top_third = third[0]["score"] if third else 0
@@ -131,6 +154,7 @@ def emit_machine_readable(rows):
             "lgd_top": best_own,
             "gap": best_own - top_third,
         },
+        "own_measurement": carried or {"status": "measured-in-this-run"},
         "rows": [
             {
                 "target": r.get("target"),
@@ -138,6 +162,7 @@ def emit_machine_readable(rows):
                 "score": r.get("score"),
                 "verdict": r.get("verdict"),
                 "blocking": r.get("blocking", []),
+                "carried_forward": bool(r.get("carried_forward")),
             }
             for r in third + own
         ],
@@ -154,7 +179,7 @@ def emit_machine_readable(rows):
     badge = {
         "schemaVersion": 1,
         "label": "verifiability",
-        "message": "peers %d / LGD %d" % (top_third, best_own),
+        "message": ("peers %d / LGD %d" % (top_third, best_own)) + (" (LGD from %s)" % (carried or {}).get("measured_at", "")[:10] if carried else ""),
         "color": "brightgreen" if best_own - top_third >= 50 else "orange",
     }
     bb = os.path.join(HERE, "badge.json")
