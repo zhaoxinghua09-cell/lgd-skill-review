@@ -1,6 +1,6 @@
 {
   "schema": "lgd-skillbench/leaderboard/1",
-  "generated_at_utc": "2026-12-08T21:34:10Z",
+  "generated_at_utc": "2026-12-10T15:24:26Z",
   "engine": "lgd-skill-review/scripts/review.py (static mode, no target code executed)",
   "scale": {
     "max": 100,
@@ -43,7 +43,7 @@
   },
   "own_measurement": {
     "status": "carried-forward",
-    "measured_at": "2026-11-19T05:07:44Z",
+    "measured_at": "2026-12-08T21:34:10Z",
     "note": "own packages are not in this repository; this run scored third-party targets only"
   },
   "rows": [
