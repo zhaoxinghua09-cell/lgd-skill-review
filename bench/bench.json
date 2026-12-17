@@ -43,7 +43,7 @@
       "discoverable": 4,
       "licensing": 2
     },
-    "dir": "azure-skills-HEAD/skills/azure-deploy",
+    "dir": "azure-skills-HEAD/.github/plugins/azure-skills/skills/azure-deploy",
     "target": "microsoft/azure-skills@skills/azure-deploy",
     "bucket": "third-party"
   },
@@ -175,8 +175,8 @@
       "secret_leak:SKILL.md",
       "secret_leak:SKILL.md",
       "secret_leak:SKILL.md",
-      "secret_leak:references/authentication.md",
-      "secret_leak:references/authentication.md"
+      "secret_leak:references/video-recording.md",
+      "secret_leak:references/snapshot-refs.md"
     ],
     "dims": {
       "structure": 10,
