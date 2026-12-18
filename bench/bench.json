@@ -43,7 +43,7 @@
       "discoverable": 4,
       "licensing": 2
     },
-    "dir": "azure-skills-HEAD/skills/azure-deploy",
+    "dir": "azure-skills-HEAD/.github/plugins/azure-skills/skills/azure-deploy",
     "target": "microsoft/azure-skills@skills/azure-deploy",
     "bucket": "third-party"
   },
@@ -64,9 +64,10 @@
     "bucket": "third-party"
   },
   {
-    "score": 10,
+    "score": 11,
     "verdict": "BLOCK",
     "blocking": [
+      "secret_leak:assets/lettering/tenor-sans/OFL.txt",
       "secret_leak:assets/photos/photos.json",
       "secret_leak:assets/photos/photos.json"
     ],
@@ -76,7 +77,7 @@
       "reproducible": 4,
       "hygiene": 0,
       "discoverable": 0,
-      "licensing": 0
+      "licensing": 1
     },
     "dir": "taste-skill-HEAD/skills/taste-skill",
     "target": "leonxlnx/taste-skill@skills/taste-skill",
@@ -94,7 +95,7 @@
       "discoverable": 0,
       "licensing": 0
     },
-    "dir": "caveman-HEAD/plugins/caveman/skills/caveman",
+    "dir": "caveman-HEAD/skills/caveman",
     "target": "juliusbrussee/caveman@skills/caveman",
     "bucket": "third-party"
   },
@@ -175,8 +176,8 @@
       "secret_leak:SKILL.md",
       "secret_leak:SKILL.md",
       "secret_leak:SKILL.md",
-      "secret_leak:references/authentication.md",
-      "secret_leak:references/authentication.md"
+      "secret_leak:references/session-management.md",
+      "secret_leak:references/snapshot-refs.md"
     ],
     "dims": {
       "structure": 10,
